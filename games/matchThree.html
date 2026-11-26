@@ -13,10 +13,10 @@
 }
 </style>
 </head>
-<script src="../templates/engineLoader.js?1792020384307"></script>
-<script src="../templates/gameFx.js?1792020384307"></script>
-<script src="../templates/menus.js?1792020384307"></script>
-<script src="../templates/textureGenerator.js?1792020384307"></script>
+<script src="../templates/engineLoader.js?1795716775230"></script>
+<script src="../templates/gameFx.js?1795716775230"></script>
+<script src="../templates/menus.js?1795716775230"></script>
+<script src="../templates/textureGenerator.js?1795716775230"></script>
 <script>
 'use strict';
 
@@ -70,6 +70,7 @@ let scorePopups = [];   // floating "+N" texts: {pos, text, t, life, color}
 let comboBanner = null; // big center "COMBO xN!" punch: {n, t, life}
 const gemSprites = []; // TileInfo per gem type, filled in gameInit
 let bgPulse = 0;       // brief brightness flare on each cascade, decays over time
+let bgRot = 0;         // sunburst ray angle, accumulated per frame
 
 const getTile = (pos)=> level[pos.x + pos.y * levelSize.x];
 const setTile = (pos, data)=> level[pos.x + pos.y * levelSize.x] = data;
@@ -524,6 +525,10 @@ function gameUpdatePost()
             comboBanner = null;
     }
 
+    // spin the sunburst — integrated so a bgPulse change alters speed only;
+    // time * speed would jump the angle by time * dSpeed on every cascade
+    bgRot += timeDelta * (.05 + bgPulse * .1);
+
     // decay the cascade background flare
     bgPulse = max(0, bgPulse - timeDelta * 1.8);
 }
@@ -535,7 +540,7 @@ function drawBgSunburst()
 {
     const c = cameraPos.subtract(cameraOffset);
     const rays = 16, len = 30, width = .6;
-    const rot = time * (.05 + bgPulse * .1);
+    const rot = bgRot;
     const pulse = 1 + bgPulse;
     const hue = mod(.62 + time * .02, 1);
     for (let i = 0; i < rays; ++i)

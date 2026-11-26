@@ -308,6 +308,12 @@ function whitenAtlasAlpha(ignoreTiles = [])
     flushAtlas(); // make sure the GL texture exists / is current first
     if (!glContext || !textureInfos[0].glTexture) return; // canvas2D: no GL halo
 
+    // A smooth atlas is uploaded premultiplied by the engine, which already
+    // filters without a dark halo. Overwriting it with straight white RGB would
+    // read as over-bright premultiplied texels: a white fringe on every soft
+    // edge. Only the straight (pixelated) upload still needs whitening.
+    if (glPremultipliedTextures.has(textureInfos[0].glTexture)) return;
+
     const image = atlasCtx.getImageData(0, 0, ATLAS_SIZE, ATLAS_SIZE);
     const d = image.data;
     if (!ignoreTiles.length)
